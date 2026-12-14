@@ -1,4 +1,4 @@
-import {
+import type {
   Connector,
   Data,
   DataFilter,
@@ -220,6 +220,7 @@ export default class CsvConnector
     const filtered = this.applyFilters(rows, headers, config.filters);
 
     let startIndex = 0;
+    let sliceEnd: number | undefined;
     if (config.continuationToken) {
       const parsed = parseInt(config.continuationToken, 10);
       if (!Number.isFinite(parsed) || parsed < 0) {
@@ -236,9 +237,15 @@ export default class CsvConnector
         );
       }
       startIndex = Math.max(0, tokenStart - config.limit);
+      sliceEnd = tokenStart;
     }
 
-    const pageRows = filtered.slice(startIndex, startIndex + config.limit);
+    const pageRows = filtered.slice(
+      startIndex,
+      sliceEnd !== undefined
+        ? Math.min(startIndex + config.limit, sliceEnd)
+        : startIndex + config.limit
+    );
     const data = pageRows.map((row) => this.toDataItem(row, headers));
     const endIndex = startIndex + pageRows.length;
 
@@ -281,16 +288,13 @@ export default class CsvConnector
       throw new Error(`CSV connector: row with id "${id}" not found.`);
     }
 
-    const limit = Math.max(1, pageOptions.limit);
     const row = rows[filteredIndex];
-
-    const currentPageStart = Math.floor(filteredIndex / limit) * limit;
 
     return {
       data: this.toDataItem(row, headers),
       continuationToken:
         filteredIndex + 1 < rows.length ? String(filteredIndex + 1) : null,
-      previousPageToken: currentPageStart > 0 ? String(currentPageStart) : null,
+      previousPageToken: filteredIndex > 0 ? String(filteredIndex) : null,
     };
   }
 
