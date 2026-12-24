@@ -18,6 +18,11 @@
     "prettier": "^3.0.3"
   },
   "resolutions": {
-    "@chili-publish/connector-cli": "1.14.1-rc.0"
+    "@chili-publish/connector-cli": "1.14.1-rc.0",
+    "**/reload/ws": "^8.23.0",
+    "**/nodemon/minimatch": "^11.0.12",
+    "**/rimraf/glob": "^14.0.9",
+    "**/@typescript-eslint/typescript-estree/minimatch": "^11.0.12",
+    "**/jest-junit/uuid": "^11.1.1"
   }
 }
